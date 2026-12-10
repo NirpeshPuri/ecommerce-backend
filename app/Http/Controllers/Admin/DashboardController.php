@@ -3,21 +3,24 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
-use App\Models\Order;
-use App\Models\Product;
+use App\Http\Resources\OrderResource;
+use App\Services\DashboardService;
+use Illuminate\Http\JsonResponse;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function __construct(private DashboardService $dashboard) {}
+
+    public function index(): JsonResponse
     {
-        return view('admin.dashboard', [
-            'productCount' => Product::count(),
-            'orderCount' => Order::count(),
-            'categoryCount' => Category::count(),
-            'revenue' => Order::where('status', '!=', 'cancelled')->sum('total'),
-            'recentOrders' => Order::latest()->take(5)->get(),
-            'lowStock' => Product::where('in_stock', false)->take(5)->get(),
+        $stats = $this->dashboard->stats();
+
+        return response()->json([
+            'products' => $stats['products'],
+            'categories' => $stats['categories'],
+            'orders' => $stats['orders'],
+            'revenue' => $stats['revenue'],
+            'recent_orders' => OrderResource::collection($stats['recent_orders']),
         ]);
     }
 }

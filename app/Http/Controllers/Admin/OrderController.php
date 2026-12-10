@@ -3,30 +3,52 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\OrderResource;
 use App\Models\Order;
+use App\Services\OrderService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
-    public function index()
+    public function __construct(private OrderService $orders) {}
+
+    public function index(Request $request)
     {
-        return view('admin.orders.index', [
-            'orders' => Order::latest()->paginate(15),
+        $paginated = $this->orders->paginate(
+            (int) $request->input('per_page', 15),
+            [
+                'status' => $request->input('status'),
+                'search' => $request->input('search'),
+            ]
+        );
+
+        return OrderResource::collection($paginated)->additional([
+            'meta' => [
+                'current_page' => $paginated->currentPage(),
+                'last_page' => $paginated->lastPage(),
+                'per_page' => $paginated->perPage(),
+                'total' => $paginated->total(),
+            ],
         ]);
     }
 
     public function show(Order $order)
     {
-        return view('admin.orders.show', ['order' => $order->load('items')]);
+        return new OrderResource($this->orders->get($order->id));
     }
 
-    public function update(Request $request, Order $order)
+    public function update(Request $request, Order $order): JsonResponse
     {
         $data = $request->validate([
-            'status' => 'required|in:pending,processing,shipped,delivered,cancelled',
+            'status' => ['required', 'in:pending,processing,shipped,delivered,cancelled'],
         ]);
-        $order->update($data);
 
-        return back()->with('success', 'Order status updated');
+        $updated = $this->orders->updateStatus($order, $data['status']);
+
+        return response()->json([
+            'message' => 'Order status updated',
+            'order' => new OrderResource($updated),
+        ]);
     }
 }
