@@ -13,11 +13,23 @@ class OrderController extends Controller
 
     public function store(StoreOrderRequest $request): JsonResponse
     {
-        $order = $this->orders->place($request->validated());
+        $result = $this->orders->place($request->validated());
 
-        return response()->json([
+        $response = [
             'message' => 'Order placed successfully',
-            'order' => new OrderResource($order),
-        ], 201);
+            'order' => new OrderResource($result['order']),
+            'payment' => $result['payment'],
+        ];
+
+        if ($result['payment'] !== null) {
+            $response['payment'] = $result['payment'];
+        }
+
+        return response()->json($response, 201);
+    }
+
+    public function show(int $id)
+    {
+        return new OrderResource($this->orders->get($id));
     }
 }

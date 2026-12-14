@@ -9,6 +9,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,12 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/{id}', [CategoryController::class, 'show'])->whereNumber('id');
 Route::post('/orders', [OrderController::class, 'store']);
 Route::post('/contact', [ContactController::class, 'store']);
+Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order');
+
+// Payment gateway callbacks (public — no Sanctum token from gateways)
+Route::get('/payment/esewa/success', [PaymentController::class, 'esewaSuccess']);
+Route::get('/payment/esewa/failure', [PaymentController::class, 'esewaFailure']);
+Route::get('/payment/khalti/return', [PaymentController::class, 'khaltiReturn']);
 
 // Customer auth
 Route::post('/login', [AuthController::class, 'login']);

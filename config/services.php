@@ -35,4 +35,20 @@ return [
         ],
     ],
 
+    'esewa' => [
+        'product_code' => env('ESEWA_PRODUCT_CODE', 'EPAYTEST'),
+        'secret_key' => env('ESEWA_SECRET_KEY'),
+        'base_url' => env('ESEWA_BASE_URL', 'https://rc-epay.esewa.com.np'),
+        'success_url' => env('ESEWA_SUCCESS_URL', 'http://localhost:8000/api/payment/esewa/success'),
+        'failure_url' => env('ESEWA_FAILURE_URL', 'http://localhost:8000/api/payment/esewa/failure'),
+        'environment' => env('ESEWA_ENVIRONMENT', 'test'),
+    ],
+
+    'khalti' => [
+        'secret_key' => env('KHALTI_SECRET_KEY'),
+        'base_url' => env('KHALTI_BASE_URL', 'https://dev.khalti.com/api/v2'),
+        'return_url' => env('KHALTI_RETURN_URL', 'http://localhost:8000/api/payment/khalti/return'),
+        'website_url' => env('KHALTI_WEBSITE_URL', 'http://localhost:8000'),
+        'environment' => env('KHALTI_ENVIRONMENT', 'test'),
+    ],
 ];

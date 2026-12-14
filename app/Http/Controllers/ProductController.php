@@ -12,9 +12,19 @@ class ProductController extends Controller
 
     public function index(Request $request)
     {
-        return ProductResource::collection(
-            $this->products->list($request->all())
+        $paginated = $this->products->paginate(
+            $request->all(),
+            (int) $request->input('per_page', 12)
         );
+
+        return ProductResource::collection($paginated)->additional([
+            'meta' => [
+                'current_page' => $paginated->currentPage(),
+                'last_page' => $paginated->lastPage(),
+                'per_page' => $paginated->perPage(),
+                'total' => $paginated->total(),
+            ],
+        ]);
     }
 
     public function featured()

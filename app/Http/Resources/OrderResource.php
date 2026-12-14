@@ -18,6 +18,10 @@ class OrderResource extends JsonResource
             'shipping_address' => $this->shipping_address,
             'total' => (float) $this->total,
             'status' => $this->status,
+            'payment_method' => $this->payment_method,
+            'payment_status' => $this->payment_status,
+            'transaction_id' => $this->transaction_id,
+            'pidx' => $this->pidx,
             'items' => OrderItemResource::collection($this->whenLoaded('items')),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
